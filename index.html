@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chindamanee School Voting System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#edf7ff,#ffffff,#f8fbff);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    overflow:hidden;
+}
+
+.page{
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    transition:.7s;
+}
+
+.hidden{
+    opacity:0;
+    transform:translateY(40px);
+    pointer-events:none;
+}
+
+.card{
+    width:500px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+    animation:fade .6s;
+}
+
+h1{
+    text-align:center;
+    color:#4f84ff;
+    margin-bottom:15px;
+}
+
+p{
+    text-align:center;
+    color:#666;
+    margin-bottom:20px;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+    border-radius:10px;
+    padding:10px 18px;
+    background:#4f84ff;
+    color:white;
+    transition:.25s;
+    font-size:15px;
+}
+
+button:hover{
+    transform:scale(1.05);
+    background:#2e6df6;
+}
+
+.topButtons{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+.candidate{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#f4f9ff;
+    padding:15px;
+    margin:12px 0;
+    border-radius:12px;
+    transition:.3s;
+}
+
+.candidate:hover{
+    transform:translateY(-3px);
+    box-shadow:0 6px 15px rgba(0,0,0,.08);
+}
+
+.addBox{
+    display:flex;
+    gap:10px;
+    margin:20px 0;
+}
+
+.addBox input{
+    flex:1;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ccc;
+}
+
+.stats{
+    margin-top:20px;
+    background:#eef6ff;
+    padding:15px;
+    border-radius:12px;
+    text-align:center;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(20px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+</style>
+
+</head>
+<body>
+
+<!-- HOME PAGE -->
+
+<div class="page" id="homePage">
+
+<div class="card">
+
+<h1>🗳 School Voting Election System</h1>
+
+<p>
+Welcome!<br><br>
+Click below to start voting.
+</p>
+
+<div style="text-align:center;">
+<button onclick="openVoting()">Start Voting</button>
+</div>
+
+</div>
+
+</div>
+
+<!-- VOTING PAGE -->
+
+<div class="page hidden" id="votePage">
+
+<div class="card">
+
+<div class="topButtons">
+<button onclick="goHome()">🏠 Home</button>
+<button onclick="resetVotes()">🔄 Reset Votes</button>
+</div>
+
+<h1>Vote Here</h1>
+
+<div class="addBox">
+<input
+type="text"
+id="candidateInput"
+placeholder="Enter candidate name">
+<button onclick="addCandidate()">Add</button>
+</div>
+
+<div id="candidateList"></div>
+
+<div class="stats">
+<h3>Total Votes</h3>
+<h2 id="totalVotes">0</h2>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let candidates = JSON.parse(localStorage.getItem("candidates"));
+
+if(!candidates){
+    candidates={
+        "Ali":0,
+        "GaungYub":0,
+        "Thatsanai":0
+    };
+    save();
+}
+
+function save(){
+    localStorage.setItem(
+        "candidates",
+        JSON.stringify(candidates)
+    );
+}
+
+function openVoting(){
+    homePage.classList.add("hidden");
+    votePage.classList.remove("hidden");
+}
+
+function goHome(){
+    votePage.classList.add("hidden");
+    homePage.classList.remove("hidden");
+}
+
+function render(){
+
+let list=document.getElementById("candidateList");
+
+list.innerHTML="";
+
+let total=0;
+
+for(let name in candidates){
+
+total+=candidates[name];
+
+let div=document.createElement("div");
+
+div.className="candidate";
+
+div.innerHTML=`
+<div>
+<b>${name}</b><br>
+Votes:
+<b>${candidates[name]}</b>
+</div>
+
+<button onclick="vote('${name}')">
+Vote
+</button>
+`;
+
+list.appendChild(div);
+
+}
+
+document.getElementById("totalVotes").innerHTML=total;
+
+}
+
+function vote(name){
+
+candidates[name]++;
+
+save();
+
+render();
+
+}
+
+function addCandidate(){
+
+let input=document.getElementById("candidateInput");
+
+let name=input.value.trim();
+
+if(name==""){
+alert("Enter a candidate name.");
+return;
+}
+
+if(candidates[name]!=undefined){
+alert("Candidate already exists.");
+return;
+}
+
+candidates[name]=0;
+
+save();
+
+input.value="";
+
+render();
+
+}
+
+function resetVotes(){
+
+if(confirm("Reset ALL vote counts?")){
+
+for(let name in candidates){
+candidates[name]=0;
+}
+
+save();
+
+render();
+
+}
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
